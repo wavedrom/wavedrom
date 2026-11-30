@@ -8,10 +8,13 @@ const onml = require('onml');
 const pkg = require('../package.json');
 const lib = require('../lib');
 const def = require('../skins/default.js');
+const dark = require('../skins/dark.js');
 const narrow = require('../skins/narrow.js');
+const narrower = require('../skins/narrower.js');
+const narrowerer = require('../skins/narrowerer.js');
 const lowkey = require('../skins/lowkey.js');
 
-const skins = Object.assign({}, def, narrow, lowkey);
+const skins = Object.assign({}, def, dark, narrow, narrower, narrowerer, lowkey);
 
 const argv = {
     input: undefined,
@@ -42,10 +45,10 @@ if (!argv.input) {
 
 const fileName = argv.input;
 fs.readFile(fileName, (err, body) => {
-if (err) { throw err; }
-const source = json5.parse(body);
-const res = lib.renderAny(0, source, skins);
-const svg = onml.stringify(res, argv.indent);
-console.log(svg);
+    if (err) { throw err; }
+    const source = json5.parse(body);
+    const res = lib.renderAny(0, source, skins);
+    const svg = onml.stringify(res, argv.indent);
+    console.log(svg);
 });
 /* eslint no-console: 0 */

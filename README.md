@@ -82,6 +82,32 @@ npx wavedrom -i source.json5 | npx @resvg/resvg-js-cli - output.png
 
 **WaveDrom** timing diagrams can be embedded into the web pages, blogs, and wikis to be rendered by the most of modern browsers.
 
+### Skins & Light / Dark Themes
+
+Set `config.skin` inside WaveJSON to switch between light and dark themes across all three diagram modes (`signal`, `reg`, and `assign`):
+
+```json5
+{
+  signal: [
+    { name: 'clk',  wave: 'p......' },
+    { name: 'bus',  wave: 'x.34.5x', data: 'head body tail' },
+    { name: 'wire', wave: '0.1..0.' }
+  ],
+  config: { skin: 'dark' }
+}
+```
+
+Available skins for `signal` diagrams: `default`, `dark`, `narrow`, `narrower`, `narrowerer`, `lowkey`.
+Register (`reg`) and logic schematic (`assign`) diagrams support `default` (light) and `dark`.
+
+When rendering `signal` diagrams in the browser, load the matching skin script alongside `wavedrom.min.js`:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/wavedrom@3/skins/default.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/wavedrom@3/skins/dark.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/wavedrom@3/wavedrom.min.js"></script>
+```
+
 ### HTML pages
 
 There are three steps to insert **WaveDrom** diagrams directly into your page:

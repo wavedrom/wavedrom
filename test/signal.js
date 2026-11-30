@@ -2,6 +2,12 @@
 
 var renderAny = require('../lib/render-any.js');
 var waveSkin = require('../skins/default.js');
+var darkSkin = require('../skins/dark.js');
+var narrowSkin = require('../skins/narrow.js');
+var narrowerSkin = require('../skins/narrower.js');
+var narrowererSkin = require('../skins/narrowerer.js');
+var lowkeySkin = require('../skins/lowkey.js');
+var onml = require('onml');
 var chai = require('chai');
 var expect = chai.expect;
 
@@ -92,6 +98,37 @@ describe('signal', function () {
                 }
             }, waveSkin
         )).to.be.an('array');
+        done();
+    });
+    it('skins', function (done) {
+        var allSkins = Object.assign({}, waveSkin, darkSkin, narrowSkin, narrowerSkin, narrowererSkin, lowkeySkin);
+        var darkBefore = JSON.stringify(darkSkin.dark);
+        var lightSvg = onml.stringify(renderAny(0, {
+            signal: [{ name: 'a', wave: '01' }],
+            config: { skin: 'default' }
+        }, allSkins));
+        expect(lightSvg).to.include('fill:white');
+
+        var darkSvg = onml.stringify(renderAny(1, {
+            signal: [{ name: 'a', wave: '01' }],
+            config: { skin: 'dark' }
+        }, allSkins));
+        expect(darkSvg).to.include('fill:#1f1f1f');
+        expect(darkSvg).to.not.include('fill:white');
+        expect(JSON.stringify(darkSkin.dark)).to.equal(darkBefore);
+
+        var darkOnlySvg = onml.stringify(renderAny(2, {
+            signal: [{ name: 'a', wave: '01' }]
+        }, darkSkin, true));
+        expect(darkOnlySvg).to.include('fill:#1f1f1f');
+
+        ['narrow', 'narrower', 'narrowerer', 'lowkey'].forEach(function (name, idx) {
+            var svg = onml.stringify(renderAny(idx + 3, {
+                signal: [{ name: 'a', wave: '01' }],
+                config: { skin: name }
+            }, allSkins));
+            expect(svg).to.include('fill:white');
+        });
         done();
     });
 });
