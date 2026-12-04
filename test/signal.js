@@ -131,5 +131,27 @@ describe('signal', function () {
         });
         done();
     });
+    it('tspan name width', function (done) {
+        var subSvg = renderAny(0, {
+            signal: [{ name: 'D<sub>Out</sub>', wave: '01' }],
+            config: { skin: 'narrow' }
+        }, narrowSkin);
+        var plainSvg = renderAny(1, {
+            signal: [{ name: 'DOut', wave: '01' }],
+            config: { skin: 'narrow' }
+        }, narrowSkin);
+        expect(subSvg[1].width).to.be.at.most(plainSvg[1].width);
+
+        var overSvg = renderAny(2, {
+            signal: [{ name: '<o>CLK</o>', wave: '01' }],
+            config: { skin: 'narrow' }
+        }, narrowSkin);
+        var clkSvg = renderAny(3, {
+            signal: [{ name: 'CLK', wave: '01' }],
+            config: { skin: 'narrow' }
+        }, narrowSkin);
+        expect(overSvg[1].width).to.equal(clkSvg[1].width);
+        done();
+    });
 });
 /* eslint-env mocha */
