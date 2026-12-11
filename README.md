@@ -108,6 +108,30 @@ When rendering `signal` diagrams in the browser, load the matching skin script a
 <script src="https://cdn.jsdelivr.net/npm/wavedrom@3/wavedrom.min.js"></script>
 ```
 
+### Aligning a gap across lanes with different periods
+
+A `|` inside a lane's `wave` marks the middle of that lane's time slot.
+If a clock uses `period: 2` and the data lane uses the default `period: 1`,
+their slot centers differ, so lane-local gaps need not line up. Replace an
+existing `.` with `|` to mark that slot; inserting an extra character instead
+adds a slot and shifts the transitions that follow it.
+
+For one visual break across all lanes, leave the wave strings unchanged and
+use the top-level `gaps` field. Its whitespace-separated positions are on the
+diagram's common time grid: `.` leaves a slot unmarked and `|` draws a vertical
+mark at the center of a slot. This mark does not remove simulation time or
+change any signal transitions.
+
+```json5
+{
+  signal: [
+    { name: 'slow clock', wave: 'p.....', period: 2 },
+    { name: 'data',       wave: '0.1......0.' }
+  ],
+  gaps: '. . . . . . |'
+}
+```
+
 ### HTML pages
 
 There are three steps to insert **WaveDrom** diagrams directly into your page:
