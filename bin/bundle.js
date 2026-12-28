@@ -6,10 +6,13 @@
 // global-name output in a UMD shim through banner/footer.
 
 const esbuild = require('esbuild');
+const path = require('node:path');
 const pkg = require('../package.json');
 
 const name = 'wavedrom';
 const minify = process.argv.includes('--minify');
+const standalone = process.argv.includes('--standalone');
+const watch = process.argv.includes('--watch');
 
 const t = new Date();
 const header = [
@@ -27,13 +30,30 @@ const umdBanner =
 
 const umdFooter = 'return ' + name + ';}));';
 
-esbuild.buildSync({
-    entryPoints: ['./lib/index.js'],
+const options = {
+    entryPoints: [
+        path.join(__dirname, '..', 'lib', standalone ? 'wave-drom.js' : 'index.js')
+    ],
     bundle: true,
     format: 'iife',
-    globalName: name,
+    define: { WAVEDROM_VERSION: JSON.stringify(pkg.version) },
     minify,
-    banner: {js: header + '\n' + umdBanner},
-    footer: {js: umdFooter},
-    outfile: minify ? 'wavedrom.unpkg.min.js' : 'wavedrom.unpkg.js'
-});
+    outfile: name + (standalone ? '' : '.unpkg') + (minify ? '.min.js' : '.js')
+};
+
+if (!standalone) {
+    options.globalName = name;
+    options.banner = {js: header + '\n' + umdBanner};
+    options.footer = {js: umdFooter};
+} else if (minify) {
+    options.banner = {js: header};
+}
+
+if (watch) {
+    esbuild.context(options).then(context => context.watch()).catch(error => {
+        process.stderr.write(String(error) + '\n');
+        process.exitCode = 1;
+    });
+} else {
+    esbuild.buildSync(options);
+}
